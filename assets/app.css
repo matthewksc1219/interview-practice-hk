@@ -92,3 +92,27 @@ footer{max-width:880px;margin:0 auto;padding:0 1rem 2rem;color:var(--muted);font
  .topbar,.update-bar,#viewHome,.nav-row,#exportBtn,#clearBtn,#printBtn,footer{display:none!important}
  body{background:#fff}section{border:0}
 }
+
+/* v1.1.0: mock flow, recording, SVG scenes */
+.mock-box{margin-top:1.4rem;border-top:1px dashed var(--border);padding-top:.4rem}
+.mock-box .big-btn{margin-top:.6rem}
+.who-badge{margin-left:.4rem;background:var(--warn);border-color:var(--accent2);color:var(--text)}
+.scene-card{flex-direction:column;align-items:stretch;text-align:center}
+.scene-svg{width:100%;max-width:480px;margin:0 auto;line-height:0}
+.scene-svg svg{width:100%;height:auto;border-radius:12px}
+.progress-track{height:14px;background:var(--soft);border:1px solid var(--border);border-radius:999px;overflow:hidden;margin:.4rem 0 .8rem}
+.progress-fill{height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .3s}
+.record-box{border:1px dashed var(--border);border-radius:var(--radius);padding:.8rem 1rem;margin:1rem 0}
+.record-box h3{margin-top:.2rem}
+.record-box audio{width:100%;max-width:480px;display:block;margin:.5rem 0}
+.rec-history-row audio{width:100%;max-width:420px}
+#restOverlay{text-align:center;padding:2rem 1.2rem}
+#restOverlay .row{justify-content:center}
+body.mode-simple #mockStartBtn,body.mode-simple #recStartBtn,body.mode-simple #restBtn,body.mode-simple #skipBtn{min-height:56px;font-size:1.08rem}
+@media (max-width:640px){
+ .who-badge{margin-left:0;margin-top:.35rem}
+ .scene-card{padding:.8rem}
+}
+@media print{
+ .record-box,#mockProgressWrap,#restOverlay,.mock-box{display:none!important}
+}

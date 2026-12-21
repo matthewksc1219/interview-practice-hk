@@ -1,5 +1,5 @@
-const CACHE="interview-practice-hk-v1.0.0";
-const ASSETS=["./","index.html","assets/app.css","assets/app.js","assets/i18n.js","assets/data.js","icon.svg","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png"];
+const CACHE="interview-practice-hk-v1.1.0";
+const ASSETS=["./","index.html","assets/app.css","assets/app.js","assets/i18n.js","assets/data.js","assets/scenes.js","icon.svg","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener("fetch",e=>{

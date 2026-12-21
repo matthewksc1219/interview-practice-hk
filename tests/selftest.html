@@ -30,7 +30,8 @@ async function run(){
  d2.getElementById("startBtn").click();await sleep(200);
  ok(!d2.getElementById("viewPractice").hidden,"practice view opens");
  ok(d2.getElementById("qText").textContent.length>5,"question shown: "+d2.getElementById("qText").textContent.slice(0,30));
- ok(d2.getElementById("qCounter").textContent.includes("1 / 12"),"counter 1/12 p1");
+ ok(d2.getElementById("qCounter").textContent.includes("1 / 32"),"counter 1/32 p1");
+ ok(d2.getElementById("whoBadge").textContent.includes("小朋友答"),"who badge child");
  // hint
  d2.getElementById("hintBtn").click();
  ok(!d2.getElementById("hintCard").hidden,"hint opens");
@@ -46,18 +47,29 @@ async function run(){
  ok(d2.querySelectorAll("#historyList li").length===1,"history shows record");
  // next question + english practice
  d2.getElementById("nextBtn").click();await sleep(100);
- ok(d2.getElementById("qCounter").textContent.includes("2 / 12"),"next question");
+ ok(d2.getElementById("qCounter").textContent.includes("2 / 32"),"next question");
  d2.getElementById("langEnBtn").click();await sleep(100);
  ok(/[A-Za-z]{4}/.test(d2.getElementById("qText").textContent),"english question");
+ d2.getElementById("langYueBtn").click();await sleep(100);
+ // picture question shows original SVG scene with aria-label
+ d2.getElementById("nextBtn").click();await sleep(100);
+ ok(d2.getElementById("sceneSvg").innerHTML.includes("<svg"),"SVG scene rendered");
+ ok(d2.getElementById("sceneSvg").getAttribute("aria-label").length>0,"scene aria-label: "+d2.getElementById("sceneSvg").getAttribute("aria-label"));
+ ok(d2.getElementById("sceneLabel").textContent.length>0,"scene label text");
+ // recording: headless has no mic -> gentle fallback message, no crash
+ ok(d2.querySelector(".record-box").textContent.includes("IndexedDB"),"recording privacy note");
+ d2.getElementById("recStartBtn").click();await sleep(1000);
+ ok(d2.getElementById("recStatus").textContent.length>0,"recording status/fallback: "+d2.getElementById("recStatus").textContent.slice(0,40));
+ if(!d2.getElementById("recStopBtn").hidden){d2.getElementById("recStopBtn").click();await sleep(500);}
  // back home, switch track s1, advanced mode
  d2.getElementById("homeBtn").click();
  d2.getElementById("trackS1Btn").click();
  d2.getElementById("modeAdvanced").click();await sleep(100);
  ok(d2.body.className.includes("mode-advanced"),"advanced mode");
- ok(d2.querySelectorAll("#catChips button").length===7,"7 category chips");
+ ok(d2.querySelectorAll("#catChips button").length===11,"11 category chips (all + 10)");
  ok(d2.getElementById("statsBox").textContent.length>0,"stats shown in advanced");
  d2.getElementById("startBtn").click();await sleep(150);
- ok(d2.getElementById("qCounter").textContent.includes("/ 12"),"s1 queue 12");
+ ok(d2.getElementById("qCounter").textContent.includes("/ 32"),"s1 queue 32");
  // language switch to en UI
  const sel=d2.getElementById("langSel");sel.value="en";sel.dispatchEvent(new w.Event("change"));await sleep(100);
  ok(d2.querySelector("h1").textContent.includes("Interview"),"UI english");
@@ -69,6 +81,44 @@ async function run(){
  w.confirm=()=>true;
  d2.getElementById("clearBtn").click();await sleep(100);
  ok(w.__app.records().length===0,"records cleared");
+ // parent category: who-answers badge + rating wording
+ sel.value="zh-Hant";sel.dispatchEvent(new w.Event("change"));await sleep(100);
+ d2.getElementById("homeBtn").click();await sleep(100);
+ const chips=d2.querySelectorAll("#catChips button");
+ chips[chips.length-1].click();await sleep(100);
+ d2.getElementById("startBtn").click();await sleep(150);
+ ok(d2.getElementById("whoBadge").textContent.includes("家長答"),"who badge parent");
+ ok(d2.getElementById("rateSubText").textContent.includes("家長"),"parent rating wording");
+ ok(d2.getElementById("qCounter").textContent.includes("/ 3"),"parent queue 3");
+ // mock interview flow: 6 prompts, skip, rest/resume, farewell, one rating save
+ d2.getElementById("homeBtn").click();await sleep(100);
+ d2.getElementById("modeSimple").click();
+ d2.getElementById("trackP1Btn").click();
+ d2.getElementById("mockStartBtn").click();await sleep(200);
+ ok(w.__app.mock().active===true,"mock active");
+ ok(d2.getElementById("mockProgressText").textContent.includes("1 / 6"),"mock progress 1/6");
+ ok(d2.getElementById("rateForm").hidden,"mock rating hidden during prompts");
+ ok(!d2.getElementById("skipBtn").hidden&&!d2.getElementById("restBtn").hidden,"mock skip+rest visible");
+ d2.getElementById("skipBtn").click();await sleep(100);
+ ok(d2.getElementById("mockProgressText").textContent.includes("2 / 6"),"mock skip to 2/6");
+ d2.getElementById("restBtn").click();await sleep(100);
+ ok(!d2.getElementById("restOverlay").hidden,"rest overlay shown");
+ d2.getElementById("resumeBtn").click();await sleep(100);
+ ok(d2.getElementById("restOverlay").hidden&&!d2.getElementById("viewPractice").hidden,"resume mock");
+ for(let i=0;i<5;i++){d2.getElementById("nextBtn").click();await sleep(120);}
+ ok(w.__app.mock().stage==="farewell","mock farewell stage");
+ ok(!d2.getElementById("mockFarewell").hidden,"farewell card shown");
+ ok(!d2.getElementById("rateForm").hidden,"mock rating shown at end");
+ const mBtns=d2.querySelectorAll(".rate-dim button");
+ mBtns[2].click();mBtns[5].click();mBtns[8].click();mBtns[11].click();mBtns[14].click();
+ d2.getElementById("saveBtn").click();await sleep(150);
+ ok(w.__app.records().length===1,"mock saved as one record");
+ ok(w.__app.records()[0].cat==="mock"&&w.__app.records()[0].promptIds.length===6,"mock record cat+promptIds");
+ ok(d2.getElementById("savedMsg").textContent.includes("✓"),"mock saved msg");
+ d2.getElementById("homeBtn").click();await sleep(100);
+ ok(w.__app.mock().active===false,"mock ended back home");
+ d2.getElementById("clearBtn").click();await sleep(100);
+ ok(w.__app.records().length===0,"records cleared after mock");
  ok(errors.length===0,"no JS errors "+errors.join(";"));
  const passed=results.filter(r=>r.startsWith("PASS")).length;
  document.getElementById("out").textContent=results.join("\n")+"\nRESULT "+passed+"/"+results.length;

@@ -17,11 +17,27 @@ no uploads; records and settings stay on your device.
   Practice is about helping children feel comfortable speaking.
 - No AI, no API key: children's privacy comes first, and on-device practice is enough.
 
-## Features (v1.0.0)
+## Features (v1.1.0)
 
-- **Two tracks**: 12 prompts each for P1 and S1, 24 original scenarios in total —
+- **Two tracks**: 32 prompts each for P1 and S1, 64 original scenarios in total —
   self-introduction, picture storytelling, everyday questions, polite responses,
-  sharing interests, situational judgement (2 per category).
+  sharing interests, situational judgement, group cooperation, listen-and-follow,
+  picture sequencing and parent interview practice (10 categories, 3–4 per track).
+  Each prompt card shows who answers (child / parent / parent reads, child does /
+  answer together).
+- **Mock interview flow**: one tap from home runs 6 prompts in order (greeting →
+  self-introduction → picture → everyday life → interests → situation) plus a
+  farewell card, with progress, rest and skip, and no timer by default. One rating
+  sheet at the end, saved as a single mock record.
+- **On-device recording playback**: record, stop and listen back during practice.
+  Recordings stay on the device only (IndexedDB) — never uploaded, excluded from
+  JSON export, deletable at any time, playable/deletable from the records list.
+  No microphone, denied permission or an unsupported browser shows a gentle
+  fallback message and practice continues as normal.
+- **Original SVG scene illustrations**: park, rainy school gate, library, city
+  street, classroom, birthday party, market and station platform — low-stimulation,
+  distinguished by shape and label rather than colour alone, with trilingual
+  accessibility labels and no external images.
 - **Cantonese / English practice** with instant switching; read-aloud uses the
   device's built-in voice (Cantonese quality depends on device support).
 - **Thinking hint cards**: direction, not model answers — no memorising.

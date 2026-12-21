@@ -77,14 +77,28 @@
     </div>
 
     <button id="startBtn" type="button" class="primary big-btn" data-i18n="start">開始練習</button>
+
+    <div class="mock-box">
+      <h3 data-i18n="mockTitle">模擬面試流程</h3>
+      <p data-i18n="mockSub"></p>
+      <button id="mockStartBtn" type="button" class="primary big-btn" data-i18n="mockStart">開始模擬面試（6 題）</button>
+    </div>
   </section>
 
   <!-- Practice -->
   <section id="viewPractice" hidden aria-labelledby="qText">
+    <div id="mockProgressWrap" hidden>
+      <p id="mockProgressText" class="q-meta" aria-live="polite"></p>
+      <div class="progress-track" role="progressbar" id="mockProgressBar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0">
+        <div id="mockProgressFill" class="progress-fill"></div>
+      </div>
+    </div>
+    <div id="qArea">
     <p class="q-meta"><span id="qCounter"></span> · <span id="qCat"></span></p>
     <p class="badge" data-i18n="originalBadge">原創練習題・唔係學校真題</p>
+    <p class="badge who-badge" id="whoBadge"></p>
     <div id="sceneCard" class="scene-card" hidden>
-      <span id="sceneEmoji" aria-hidden="true"></span>
+      <div id="sceneSvg" class="scene-svg" role="img" aria-label=""></div>
       <span id="sceneLabel"></span>
     </div>
     <h2 id="qText" class="q-text" tabindex="-1"></h2>
@@ -111,9 +125,28 @@
       <span id="timerDisplay" aria-live="polite"></span>
     </div>
 
+    <div class="record-box">
+      <h3 data-i18n="recTitle">本機錄音回放（可選）</h3>
+      <p class="note" data-i18n="recSub"></p>
+      <div class="row wrap">
+        <button id="recStartBtn" type="button" data-i18n="recStart">開始錄音</button>
+        <button id="recStopBtn" type="button" data-i18n="recStop" hidden>停止錄音</button>
+        <button id="recDeleteBtn" type="button" class="danger" data-i18n="recDelete" hidden>刪除呢段錄音</button>
+      </div>
+      <p id="recStatus" class="note" aria-live="polite"></p>
+      <audio id="recPlayer" controls hidden></audio>
+      <p class="note" data-i18n="recUnsavedNote"></p>
+    </div>
+    </div>
+
+    <div id="mockFarewell" hidden>
+      <h2 data-i18n="mockFarewellT">道別時間</h2>
+      <p data-i18n="mockFarewell"></p>
+    </div>
+
     <form id="rateForm" class="rate-box">
-      <h3 data-i18n="rateTitle">家長評分表</h3>
-      <p data-i18n="rateSub"></p>
+      <h3 id="rateTitleText" data-i18n="rateTitle">家長評分表</h3>
+      <p id="rateSubText" data-i18n="rateSub"></p>
       <div id="rateDims"></div>
       <p id="encourage" class="encourage" aria-live="polite"></p>
       <label class="note-label"><span data-i18n="noteLabel"></span>
@@ -126,7 +159,18 @@
     <div class="row wrap nav-row">
       <button id="prevBtn" type="button" data-i18n="prevQ">上一題</button>
       <button id="homeBtn" type="button" data-i18n="backHome">返主頁</button>
+      <button id="restBtn" type="button" data-i18n="mockRest" hidden>休息一下</button>
+      <button id="skipBtn" type="button" data-i18n="mockSkip" hidden>跳過呢題</button>
       <button id="nextBtn" type="button" class="primary" data-i18n="nextQ">下一題</button>
+    </div>
+  </section>
+
+  <section id="restOverlay" hidden aria-labelledby="restTitle">
+    <h2 id="restTitle" data-i18n="mockRestTitle">休息時間</h2>
+    <p data-i18n="mockRestSub"></p>
+    <div class="row wrap">
+      <button id="resumeBtn" type="button" class="primary big-btn" data-i18n="mockResume">繼續模擬</button>
+      <button id="restLeaveBtn" type="button" data-i18n="mockLeave">離開模擬</button>
     </div>
   </section>
 
@@ -141,6 +185,7 @@
       <button id="printBtn" type="button" data-i18n="printSheet">列印評分表</button>
       <button id="clearBtn" type="button" class="danger" data-i18n="clearAll">清除全部記錄</button>
     </div>
+    <p class="note" data-i18n="recExportNote"></p>
   </section>
 
   <!-- Parent guide -->
@@ -172,12 +217,13 @@
     <h3 data-i18n="privacyTitle">私隱同界線</h3>
     <p data-i18n="privacy"></p>
     <p data-i18n="offlineNote"></p>
-    <p><span data-i18n="versionLabel">版本</span> v<span id="versionText">1.0.0</span></p>
+    <p><span data-i18n="versionLabel">版本</span> v<span id="versionText">1.1.0</span></p>
   </section>
 </main>
 <footer><p data-i18n="footer"></p></footer>
 <script src="assets/i18n.js"></script>
 <script src="assets/data.js"></script>
+<script src="assets/scenes.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>
