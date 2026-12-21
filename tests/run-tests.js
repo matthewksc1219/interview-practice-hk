@@ -12,7 +12,7 @@ const I18N=sandbox.window.I18N,PROMPTS=sandbox.window.PROMPTS,CATS=sandbox.windo
 // i18n completeness
 const langs=["zh-Hant","zh-Hans","en"];
 const keys=Object.keys(I18N["zh-Hant"]);
-ok(keys.length>=180,"i18n keys >=180 ("+keys.length+")");
+ok(keys.length>=240,"i18n keys >=240 ("+keys.length+")");
 langs.forEach(l=>{
   ok(JSON.stringify(Object.keys(I18N[l]).sort())===JSON.stringify(keys.slice().sort()),"i18n key parity "+l);
   keys.forEach(k=>{
@@ -57,16 +57,17 @@ ok(app.includes("86400000"),"daily version check");
 ok(app.includes("speechSynthesis"),"read aloud");
 ok(app.includes("zh-HK"),"Cantonese TTS lang");
 const version=JSON.parse(read("version.json"));
-ok(version.version==="1.2.0","version.json 1.2.0");
-ok(app.includes('"1.2.0"'),"app version matches");
-ok(html.includes("1.2.0"),"index version text 1.2.0");
+ok(version.version==="1.3.0","version.json 1.3.0");
+ok(app.includes('"1.3.0"'),"app version matches");
+ok(html.includes("1.3.0"),"index version text 1.3.0");
 langs.forEach(l=>ok(version.notes[l]&&version.notes[l].includes("64"),"version notes 64 "+l));
 const manifest=JSON.parse(read("manifest.webmanifest"));
 ok(manifest.icons.length>=3,"manifest icons");
 ["icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","icons/icon-180.png","icon.svg","LICENSE","README.md","README.zh-CN.md","README.en.md","docs/產品比較.md","sw.js"].forEach(f=>ok(fs.existsSync(path.join(root,f)),"exists "+f));
 ok(read("LICENSE").includes("MIT License"),"MIT license");
 ok(read("README.md").includes("冇廣告"),"README no ads");
-ok(read("sw.js").includes("interview-practice-hk-v1.2.0"),"sw cache version");
+ok(read("sw.js").includes("interview-practice-hk-v1.3.0"),"sw cache version");
+ok(read("sw.js").includes("assets/logic.js"),"sw caches logic.js");
 ok(read("sw.js").includes("assets/scenes.js"),"sw caches scenes.js");
 // data-i18n keys all exist
 const used=[...html.matchAll(/data-i18n="([^"]+)"/g)].map(m=>m[1]);
@@ -166,5 +167,82 @@ ok(app.includes("interview-practice-records-")&&app.includes("safeName"),"export
 ok(I18N["zh-Hant"].profileSub.includes("暱稱")&&I18N["zh-Hant"].profileSub.includes("唔好填真名"),"nickname not real name guidance");
 ok(I18N["zh-Hant"].checklistSharedNote.includes("共用"),"checklist shared across profiles stated");
 ok(app.includes("checklist is shared"),"checklist sharing documented in code");
+
+// ---- v1.3.0: parent custom prompts, English listen-and-repeat, name check docs ----
+const LOGIC=require("../assets/logic.js");
+ok(LOGIC.CUSTOM_MAX===100&&LOGIC.CUSTOM_TEXT_MAX===500,"custom limits 100 prompts / 500 chars");
+// validateCustomPrompt: trad required, simplified/english optional, markup rejected
+const goodCustom={track:"p1",cat:"self",q:{"zh-Hant":"你最鍾意邊個季節？"},hint:{"zh-Hant":"講季節同原因。"}};
+const vGood=LOGIC.validateCustomPrompt(goodCustom,CATS);
+ok(vGood&&vGood.custom===true&&vGood.q["zh-Hant"]&&!vGood.q.en,"custom trad-only valid, missing en kept missing");
+ok(LOGIC.validateCustomPrompt({track:"p1",cat:"self",q:{en:"Hi?"},hint:{"zh-Hant":"提示"}},CATS)===null,"custom without trad question rejected");
+ok(LOGIC.validateCustomPrompt({track:"p1",cat:"self",q:{"zh-Hant":"題目"},hint:{}},CATS)===null,"custom without trad hint rejected");
+ok(LOGIC.validateCustomPrompt({track:"xx",cat:"self",q:{"zh-Hant":"題目"},hint:{"zh-Hant":"提示"}},CATS)===null,"custom bad track rejected");
+ok(LOGIC.validateCustomPrompt({track:"p1",cat:"nope",q:{"zh-Hant":"題目"},hint:{"zh-Hant":"提示"}},CATS)===null,"custom bad category rejected");
+ok(LOGIC.validateCustomPrompt({track:"p1",cat:"self",q:{"zh-Hant":"<script>alert(1)</script>"},hint:{"zh-Hant":"提示"}},CATS)===null,"custom script markup rejected");
+ok(LOGIC.validateCustomPrompt({track:"p1",cat:"self",q:{"zh-Hant":"題".repeat(501)},hint:{"zh-Hant":"提示"}},CATS)===null,"custom overlong field rejected");
+ok(LOGIC.validateCustomPrompt(null,CATS)===null&&LOGIC.validateCustomPrompt([],CATS)===null,"custom non-object rejected");
+const vFull=LOGIC.validateCustomPrompt({id:"custom-abc-123",track:"s1",cat:"daily",
+  q:{"zh-Hant":"題目","zh-Hans":"题目",en:"Question?"},hint:{"zh-Hant":"提示","zh-Hans":"提示",en:"Hint"}},CATS);
+ok(vFull&&vFull.id==="custom-abc-123"&&vFull.q.en==="Question?","custom full trilingual valid, id kept");
+ok(LOGIC.validateCustomPrompt({id:"evil id!",track:"s1",cat:"daily",q:{"zh-Hant":"題目"},hint:{"zh-Hant":"提示"}},CATS).id===undefined,"custom invalid id dropped");
+// parseCustomImport: format / count / invalid / size, never executes code
+const impGood=LOGIC.parseCustomImport(JSON.stringify({customPrompts:[goodCustom]}),0,CATS);
+ok(impGood.ok&&impGood.prompts.length===1,"import good file ok");
+ok(LOGIC.parseCustomImport(JSON.stringify([goodCustom]),0,CATS).ok,"import bare array ok");
+ok(LOGIC.parseCustomImport("not json {{{",0,CATS).error==="format","import bad json format error");
+ok(LOGIC.parseCustomImport(JSON.stringify({nope:1}),0,CATS).error==="format","import wrong shape format error");
+ok(LOGIC.parseCustomImport(JSON.stringify({customPrompts:[{track:"p1",cat:"self",q:{},hint:{}}]}),0,CATS).error==="invalid","import invalid item error");
+ok(LOGIC.parseCustomImport(JSON.stringify({customPrompts:Array(101).fill(goodCustom)}),0,CATS).error==="tooMany","import over 100 tooMany");
+ok(LOGIC.parseCustomImport(JSON.stringify({customPrompts:[goodCustom]}),100,CATS).error==="tooMany","import existing+new over limit tooMany");
+ok(LOGIC.parseCustomImport("x".repeat(LOGIC.CUSTOM_IMPORT_MAX_BYTES+1),0,CATS).error==="tooLarge","import oversize tooLarge");
+ok(LOGIC.parseCustomImport(JSON.stringify({customPrompts:[{track:"p1",cat:"self",q:{"zh-Hant":"<img src=x onerror=alert(1)>"},hint:{"zh-Hant":"提示"}}]}),0,CATS).error==="invalid","import markup item rejected, not executed");
+// splitSentences for listen-and-repeat
+ok(JSON.stringify(LOGIC.splitSentences("What is your name? How old are you?"))===JSON.stringify(["What is your name?","How old are you?"]),"split two questions");
+ok(LOGIC.splitSentences("Please tell me about yourself. What is your name? How old are you?").length===3,"split three sentences");
+ok(JSON.stringify(LOGIC.splitSentences("Mr. Chan is kind. Dr. Lee helps us."))===JSON.stringify(["Mr. Chan is kind.","Dr. Lee helps us."]),"split keeps abbreviations");
+ok(LOGIC.splitSentences("").length===0&&LOGIC.splitSentences(null).length===0,"split empty safe");
+ok(LOGIC.splitSentences("One sentence only").length===1,"split no punctuation one sentence");
+PROMPTS.forEach(pr=>{
+  const parts=LOGIC.splitSentences(pr.q.en);
+  ok(parts.length>=1&&parts.join(" ").length>=pr.q.en.length-2,"split covers english prompt "+pr.id);
+});
+// UI wiring: custom section, mock opt-in, shadow controls
+["customForm","customList","customQZhHant","customHintZhHant","customQEn","customExportBtn","customImportInput",
+ "mockCustomChk","sourceBadge","fallbackBadge","shadowSwitchBtn","shadowStartBtn","shadowReplayBtn",
+ "shadowNextBtn","shadowStopBtn","shadowPauseSel","shadowSentence","shadowProgress"].forEach(id=>
+  ok(html.includes('id="'+id+'"'),"v1.3 UI present "+id));
+ok(html.includes("assets/logic.js"),"index refs logic.js");
+ok(app.includes("interviewPracticeHK.customPrompts.v1"),"custom prompts localStorage key");
+ok(app.includes("allPrompts()")&&app.includes("window.PROMPTS.concat(customPrompts)"),"custom joins practice queue");
+ok(app.includes("mockIncludeCustom")&&app.includes("MOCK_CATS.indexOf(cand.cat)"),"mock custom opt-in replaces category slot");
+ok(app.includes("promptIsFallback")&&app.includes("fallbackBadge"),"missing translation fallback labelled");
+ok(app.includes("customBadge")&&app.includes("Deleting a custom prompt never deletes"),"custom badge + delete keeps records");
+ok(app.includes("parseCustomImport")&&app.includes("customImportErrTooMany"),"import validation wired with trilingual errors");
+ok(app.includes("u.rate=0.7")&&app.includes("splitSentences"),"shadow slow 0.7 sentence by sentence");
+ok(app.includes("shadowNoEnglish")&&app.includes("shadowUnsupported"),"shadow honest fallbacks wired");
+langs.forEach(l=>{
+  ok(I18N[l].customTitle&&I18N[l].customBadge&&I18N[l].customImportErrFormat&&I18N[l].customImportErrTooMany,"custom i18n "+l);
+  ok(I18N[l].shadowTitle&&I18N[l].shadowStart&&I18N[l].shadowDone&&I18N[l].shadowNoEnglish,"shadow i18n "+l);
+  ok(I18N[l].fallbackBadge.includes("{lang}"),"fallback badge param "+l);
+  ok(I18N[l].privacy.includes("localStorage"),"privacy on-device "+l);
+});
+ok(I18N["zh-Hant"].customBadge.includes("家長自訂題")&&I18N["zh-Hant"].customBadge.includes("唔係學校真題"),"custom badge wording zh");
+ok(I18N.en.customBadge.includes("Not a real school question"),"custom badge wording en");
+ok(I18N["zh-Hant"].shadowSub.includes("唔評分"),"shadow no scoring zh");
+ok(I18N.en.shadowSub.includes("no scoring"),"shadow no scoring en");
+ok(I18N["zh-Hant"].footer.includes("初步")&&I18N["zh-Hant"].footer.includes("唔係法律清權"),"footer preliminary name check zh");
+ok(I18N.en.footer.includes("not legal clearance"),"footer not legal clearance en");
+// docs: name check + real-device checklist, honest unverified wording
+ok(fs.existsSync(path.join(root,"docs/名稱查核.md")),"docs 名稱查核 exists");
+ok(fs.existsSync(path.join(root,"docs/真機驗收清單.md")),"docs 真機驗收清單 exists");
+const nameDoc=read("docs/名稱查核.md"),deviceDoc=read("docs/真機驗收清單.md");
+ok(nameDoc.includes("2026-12-21")&&nameDoc.includes("唔係法律")&&nameDoc.includes("未見同名"),"name doc date/method/honesty");
+ok(nameDoc.includes("正式推廣前")||nameDoc.includes("正式查冊"),"name doc formal search before promotion");
+ok(!/已完成清權|商標已註冊|域名已註冊/.test(nameDoc),"name doc does not claim clearance");
+ok(deviceDoc.includes("未驗")&&deviceDoc.includes("VoiceOver")&&deviceDoc.includes("PWA"),"device checklist unverified items");
+ok(read("README.md").includes("名稱查核")&&read("README.md").includes("v1.3.0"),"README name check + v1.3.0");
+langs.forEach(l=>ok(version.notes[l].includes("1.3.0"),"version notes 1.3.0 "+l));
+
 console.log(`\n${pass}/${pass+fail} tests passed`);
 process.exit(fail?1:0);

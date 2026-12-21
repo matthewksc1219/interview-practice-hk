@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>升學面試練習室 Interview Practice Studio HK</title>
-<meta name="description" content="升小升中面試原創情境練習：廣東話、普通話、英文、家長評分表、多位小朋友檔案、大字列印練習卡、唔販賣焦慮、唔保證取錄、唔用學校真題。免費冇廣告 MIT 開源，資料只存裝置。">
+<meta name="description" content="升小升中面試原創情境練習：廣東話、普通話、英文跟讀、家長自訂題、家長評分表、多位小朋友檔案、大字列印練習卡、唔販賣焦慮、唔保證取錄、唔用學校真題。免費冇廣告 MIT 開源，資料只存裝置。">
 <meta name="theme-color" content="#0f766e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -94,6 +94,8 @@
     <div class="mock-box">
       <h3 data-i18n="mockTitle">模擬面試流程</h3>
       <p data-i18n="mockSub"></p>
+      <label><input type="checkbox" id="mockCustomChk"> <span data-i18n="mockCustomLabel">模擬面試可加入家長自訂題</span></label>
+      <p class="note" data-i18n="mockCustomNote"></p>
       <button id="mockStartBtn" type="button" class="primary big-btn" data-i18n="mockStart">開始模擬面試（6 題）</button>
     </div>
 
@@ -102,6 +104,62 @@
       <p id="suggestText" aria-live="polite"></p>
       <p class="note" data-i18n="suggestNote"></p>
       <button id="suggestGoBtn" type="button" data-i18n="suggestGo">跟住建議練呢類</button>
+    </div>
+
+    <div class="custom-box">
+      <h3 data-i18n="customTitle">家長自訂題目</h3>
+      <p data-i18n="customSub"></p>
+      <p class="note" id="customCount"></p>
+      <p class="note" id="customEmpty" data-i18n="customEmpty"></p>
+      <ul id="customList" class="custom-list"></ul>
+      <form id="customForm">
+        <div class="row wrap">
+          <label><span data-i18n="customTrack">練習線</span>
+            <select id="customTrackSel">
+              <option value="p1" data-i18n="trackP1">升小練習</option>
+              <option value="s1" data-i18n="trackS1">升中練習</option>
+            </select>
+          </label>
+          <label><span data-i18n="customCat">類別</span>
+            <select id="customCatSel"></select>
+          </label>
+        </div>
+        <label class="note-label"><span data-i18n="customQZhHant">題目（繁體中文，必填）</span>
+          <textarea id="customQZhHant" rows="2" maxlength="500" required></textarea>
+        </label>
+        <label class="note-label"><span data-i18n="customHintZhHant">思路提示（繁體中文，必填）</span>
+          <textarea id="customHintZhHant" rows="2" maxlength="500" required></textarea>
+        </label>
+        <details>
+          <summary data-i18n="customOptional">簡體／英文版本（可選，唔填都得）</summary>
+          <label class="note-label"><span data-i18n="customQZhHans">題目（简体中文，可選）</span>
+            <textarea id="customQZhHans" rows="2" maxlength="500"></textarea>
+          </label>
+          <label class="note-label"><span data-i18n="customQEn">題目（English，可選）</span>
+            <textarea id="customQEn" rows="2" maxlength="500"></textarea>
+          </label>
+          <label class="note-label"><span data-i18n="customHintZhHans">提示（简体中文，可選）</span>
+            <textarea id="customHintZhHans" rows="2" maxlength="500"></textarea>
+          </label>
+          <label class="note-label"><span data-i18n="customHintEn">提示（English，可選）</span>
+            <textarea id="customHintEn" rows="2" maxlength="500"></textarea>
+          </label>
+        </details>
+        <p class="note" data-i18n="customRequiredNote"></p>
+        <div class="row wrap">
+          <button id="customSaveBtn" type="submit" class="primary" data-i18n="customAdd">＋ 加入自訂題</button>
+          <button id="customCancelBtn" type="button" hidden data-i18n="customCancelEdit">取消編輯</button>
+        </div>
+        <p id="customMsg" class="note" aria-live="polite"></p>
+      </form>
+      <div class="row wrap">
+        <button id="customExportBtn" type="button" data-i18n="customExport">匯出自訂題（JSON）</button>
+        <label class="file-label"><span data-i18n="customImport">匯入自訂題（JSON）</span>
+          <input id="customImportInput" type="file" accept="application/json,.json">
+        </label>
+      </div>
+      <p class="note" data-i18n="customImportNote"></p>
+      <p id="customImportMsg" class="note" aria-live="polite"></p>
     </div>
   </section>
 
@@ -115,7 +173,8 @@
     </div>
     <div id="qArea">
     <p class="q-meta"><span id="qCounter"></span> · <span id="qCat"></span></p>
-    <p class="badge" data-i18n="originalBadge">原創練習題・唔係學校真題</p>
+    <p class="badge" id="sourceBadge">原創練習題・唔係學校真題</p>
+    <p class="badge fallback-badge" id="fallbackBadge" hidden></p>
     <p class="badge who-badge" id="whoBadge"></p>
     <p class="badge pth-badge" id="pthBadge" hidden></p>
     <div id="sceneCard" class="scene-card" hidden>
@@ -131,6 +190,36 @@
     <div id="hintCard" class="hint-card" hidden>
       <strong data-i18n="hintTitle"></strong>
       <p id="hintText"></p>
+    </div>
+
+    <div class="shadow-box">
+      <h3 data-i18n="shadowTitle">英文發音跟讀（慢速逐句）</h3>
+      <p class="note" data-i18n="shadowSub"></p>
+      <div id="shadowSwitchWrap">
+        <p class="note" data-i18n="shadowSwitchNote"></p>
+        <button id="shadowSwitchBtn" type="button" data-i18n="shadowSwitch">切換去英文跟讀</button>
+      </div>
+      <div id="shadowControls" hidden>
+        <div class="row wrap">
+          <label><span data-i18n="shadowPauseLabel">每句後停頓</span>
+            <select id="shadowPauseSel">
+              <option value="manual" data-i18n="shadowPauseManual">自己撳下一句</option>
+              <option value="3" data-i18n="shadowPause3">停頓 3 秒</option>
+              <option value="5" data-i18n="shadowPause5">停頓 5 秒</option>
+              <option value="8" data-i18n="shadowPause8">停頓 8 秒</option>
+            </select>
+          </label>
+        </div>
+        <p id="shadowProgress" class="q-meta" aria-live="polite"></p>
+        <p id="shadowSentence" class="shadow-sentence" aria-live="polite"></p>
+        <p id="shadowStatus" class="note" aria-live="polite"></p>
+        <div class="row wrap">
+          <button id="shadowStartBtn" type="button" class="primary" data-i18n="shadowStart">開始跟讀</button>
+          <button id="shadowReplayBtn" type="button" data-i18n="shadowReplay">重播呢句</button>
+          <button id="shadowNextBtn" type="button" data-i18n="shadowNext">下一句</button>
+          <button id="shadowStopBtn" type="button" data-i18n="shadowStop">停止跟讀</button>
+        </div>
+      </div>
     </div>
 
     <div class="timer-box advanced-only">
@@ -271,12 +360,13 @@
     <h3 data-i18n="privacyTitle">私隱同界線</h3>
     <p data-i18n="privacy"></p>
     <p data-i18n="offlineNote"></p>
-    <p><span data-i18n="versionLabel">版本</span> v<span id="versionText">1.2.0</span></p>
+    <p><span data-i18n="versionLabel">版本</span> v<span id="versionText">1.3.0</span></p>
   </section>
 </main>
 <footer><p data-i18n="footer"></p></footer>
 <script src="assets/i18n.js"></script>
 <script src="assets/data.js"></script>
+<script src="assets/logic.js"></script>
 <script src="assets/scenes.js"></script>
 <script src="assets/app.js"></script>
 </body>

@@ -148,3 +148,28 @@ body.contrast .suggest-box{background:#fff}
  .print-card .pc-foot{font-size:13pt;margin-top:18px;border-top:1px solid #000;padding-top:10px}
  .print-controls{display:none!important}
 }
+
+/* v1.3.0: parent custom prompts, English listen-and-repeat */
+.custom-box{margin-top:1.4rem;border:1px solid var(--border);background:var(--warn);border-radius:var(--radius);padding:.9rem 1.1rem}
+body.contrast .custom-box{background:#fff}
+.custom-box h3{margin-top:.2rem}
+.custom-box details{margin:.6rem 0}
+.custom-box summary{cursor:pointer;min-height:44px;padding:.5rem 0;font-weight:700}
+.custom-list{list-style:none;padding:0;margin:.5rem 0}
+.custom-list li{border:1px solid var(--border);border-radius:12px;padding:.7rem .9rem;margin:.5rem 0;background:var(--surface)}
+.custom-list .custom-meta{color:var(--muted);font-size:.9rem}
+.file-label{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;border:1.5px solid var(--border);border-radius:16px;padding:.55rem 1.05rem;cursor:pointer;min-height:44px;background:var(--surface);max-width:100%;min-width:0}
+.file-label input{flex:1 1 160px;min-width:0;max-width:100%}
+.custom-box select,.custom-box textarea{max-width:100%}
+.fallback-badge{margin-left:.4rem;background:var(--warn);border-color:var(--accent2);color:var(--text)}
+.shadow-box{border:1px dashed var(--border);border-radius:var(--radius);padding:.8rem 1rem;margin:1rem 0}
+.shadow-box h3{margin-top:.2rem}
+.shadow-sentence{font-size:1.3rem;font-weight:700;line-height:1.5;min-height:1.5em}
+body.mode-simple #shadowStartBtn,body.mode-simple #customSaveBtn{min-height:56px;font-size:1.08rem}
+@media (max-width:640px){
+ .fallback-badge{margin-left:0;margin-top:.35rem}
+ .shadow-sentence{font-size:1.15rem}
+}
+@media print{
+ .custom-box,.shadow-box{display:none!important}
+}

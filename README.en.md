@@ -17,7 +17,7 @@ no uploads; records and settings stay on your device.
   Practice is about helping children feel comfortable speaking.
 - No AI, no API key: children's privacy comes first, and on-device practice is enough.
 
-## Features (v1.2.0)
+## Features (v1.3.0)
 
 - **Two tracks**: 32 prompts each for P1 and S1, 64 original scenarios in total —
   self-introduction, picture storytelling, everyday questions, polite responses,
@@ -61,6 +61,20 @@ no uploads; records and settings stay on your device.
   the nickname in the file name; clearing affects only the current child and
   says so. The on-the-day checklist is shared by the family. Profiles stay
   on-device only.
+- **Parent custom prompts**: parents add their own prompts by track/category.
+  Traditional Chinese prompt and hint are required; Simplified/English are optional
+  (missing versions are labelled and Traditional Chinese is shown instead — never faked).
+  Labelled "Parent custom prompt · Not a real school question", editable/deletable,
+  included in normal practice, category filters, suggestions and print cards, with
+  ratings and records as usual. Mock interviews exclude them by default; ticking the
+  option lets the first matching custom prompt replace its category slot (still 6 prompts).
+  On-device only (max 100), JSON export/import with format and count validation and no
+  code execution; deleting a prompt keeps old records.
+- **English listen-and-repeat**: English prompts are read slowly sentence by sentence
+  (about 0.7x), pausing after each sentence for your child to repeat (3/5/8 seconds or
+  tap Next yourself), with sentence progress and replay/stop. No recording, no scoring,
+  no pretend pronunciation marks; voice depends on the device. Custom prompts without
+  an English version are labelled honestly.
 - **Thinking hint cards**: direction, not model answers — no memorising.
 - **Parent rating sheet**: politeness, clarity, focus, expression, confidence on a
   gentle three-level scale. No ranking, no deductions. Records stay on-device;
@@ -77,13 +91,19 @@ no uploads; records and settings stay on your device.
 - **PWA**: first opening needs a network; offline afterwards. Gentle update prompt
   (same-origin version check at most once a day; snooze 7 days or skip; silent offline).
 
-## Name candidates (working name, trademark not checked)
+## Name (preliminary check, not legal clearance)
 
 1. **升學面試練習室 Interview Practice Studio HK** (recommended)
 2. 自信開口練習室 Speak-Up Studio HK
 3. 升學表達小教室 Expression Classroom HK
 
-Trademark, domain and social handles have **not** been checked yet.
+A preliminary public-search check on 2026-12-21 (Chinese name, English name,
+interview-practice-hk related domains, IG/Threads handles) found no product with the
+same name; see [docs/名稱查核.md](docs/名稱查核.md). This is **not legal clearance**
+and does not guarantee domain or handle availability; a formal Hong Kong IPD trade
+mark search and on-platform checks are needed before formal promotion.
+Real-device acceptance items are listed in [docs/真機驗收清單.md](docs/真機驗收清單.md),
+with unverified items stated honestly.
 
 ## Platform
 

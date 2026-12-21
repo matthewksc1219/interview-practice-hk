@@ -205,6 +205,123 @@ async function run(){
  ok(w3.__app.profiles().length===1&&d3.getElementById("profileMsg").textContent.includes("最少"),"last profile cannot be deleted");
  d3.getElementById("clearBtn").click();await sleep(100);
  ok(w3.__app.records().length===0,"clear current profile records");
+
+ // ---- v1.3.0: parent custom prompts CRUD / practice / import-export ----
+ d3.getElementById("langYueBtn").click();await sleep(80);
+ d3.getElementById("customTrackSel").value="p1";
+ d3.getElementById("customCatSel").value="self";
+ d3.getElementById("customQZhHant").value="你最鍾意邊個季節？點解？";
+ d3.getElementById("customHintZhHant").value="講季節名，再講一個原因。";
+ d3.getElementById("customQZhHans").value="";d3.getElementById("customQEn").value="";
+ d3.getElementById("customHintZhHans").value="";d3.getElementById("customHintEn").value="";
+ d3.getElementById("customSaveBtn").click();await sleep(120);
+ ok(w3.__app.customPrompts().length===1,"custom prompt added");
+ ok(d3.querySelectorAll("#customList li").length===1,"custom list shows 1");
+ ok(d3.getElementById("customList").textContent.includes("家長自訂題"),"custom list labelled not school question");
+ ok(!!w3.localStorage.getItem("interviewPracticeHK.customPrompts.v1"),"custom stored on device key");
+ // invalid markup rejected
+ d3.getElementById("customQZhHant").value="<script>alert(1)<\/script>";
+ d3.getElementById("customHintZhHant").value="提示";
+ d3.getElementById("customSaveBtn").click();await sleep(80);
+ ok(w3.__app.customPrompts().length===1&&d3.getElementById("customMsg").textContent.includes("唔合格式"),"custom markup rejected with message");
+ // edit custom
+ d3.querySelector("#customList li button").click();await sleep(80);
+ ok(d3.getElementById("customQZhHant").value.includes("季節"),"custom edit fills form");
+ d3.getElementById("customQZhHant").value="你最鍾意邊個季節？點解？（家長改）";
+ d3.getElementById("customSaveBtn").click();await sleep(100);
+ ok(w3.__app.customPrompts().length===1&&w3.__app.customPrompts()[0].q["zh-Hant"].includes("家長改"),"custom edited in place");
+ // custom joins general practice (queue 33, custom last), rating/record works
+ d3.getElementById("startBtn").click();await sleep(150);
+ ok(d3.getElementById("qCounter").textContent.includes("/ 33"),"custom joins queue 33: "+d3.getElementById("qCounter").textContent);
+ d3.getElementById("prevBtn").click();await sleep(100);
+ ok(d3.getElementById("qText").textContent.includes("家長改"),"custom prompt shown in practice");
+ ok(d3.getElementById("sourceBadge").textContent.includes("家長自訂題"),"custom badge in practice");
+ const cb=d3.querySelectorAll(".rate-dim button");cb[2].click();cb[5].click();
+ d3.getElementById("saveBtn").click();await sleep(100);
+ const customRec=w3.__app.records()[w3.__app.records().length-1];
+ ok(String(customRec.promptId).indexOf("custom-")===0,"custom record saved with custom promptId");
+ ok(d3.getElementById("historyList").textContent.includes("家長自訂題"),"history labels custom record");
+ // missing English: fallback labelled, shadow honestly unavailable
+ d3.getElementById("langEnBtn").click();await sleep(100);
+ ok(d3.getElementById("qText").textContent.includes("季節"),"custom missing en falls back to trad text");
+ ok(!d3.getElementById("fallbackBadge").hidden&&d3.getElementById("fallbackBadge").textContent.includes("未有"),"fallback badge labelled");
+ ok(d3.getElementById("shadowStartBtn").disabled&&d3.getElementById("shadowStatus").textContent.includes("未有英文版"),"shadow no-english honest state");
+ // ---- English listen-and-repeat on a built-in prompt (stub speech, verify flow not sound) ----
+ d3.getElementById("homeBtn").click();await sleep(80);
+ d3.getElementById("startBtn").click();await sleep(150);
+ const spoken=[];w3.speechSynthesis.speak=u=>{spoken.push(u);};w3.speechSynthesis.cancel=()=>{};
+ const pauseSel=d3.getElementById("shadowPauseSel");pauseSel.value="manual";
+ pauseSel.dispatchEvent(new w3.Event("change"));await sleep(50);
+ d3.getElementById("shadowStartBtn").click();await sleep(100);
+ ok(w3.__app.shadow().active&&w3.__app.shadow().sentences.length===3,"shadow splits into 3 sentences");
+ ok(spoken.length===1&&Math.abs(spoken[0].rate-0.7)<0.01&&spoken[0].lang==="en-GB","shadow slow rate 0.7 en-GB");
+ ok(d3.getElementById("shadowProgress").textContent.includes("1 / 3"),"shadow progress 1/3");
+ ok(d3.getElementById("shadowSentence").textContent.includes("Please tell me"),"shadow current sentence shown");
+ spoken[spoken.length-1].onend();await sleep(50);
+ ok(w3.__app.shadow().phase==="pause"&&d3.getElementById("shadowStatus").textContent.includes("跟住讀"),"shadow pauses for repeat (manual)");
+ d3.getElementById("shadowNextBtn").click();await sleep(80);
+ ok(w3.__app.shadow().idx===1&&spoken.length===2,"shadow next sentence speaks");
+ d3.getElementById("shadowReplayBtn").click();await sleep(80);
+ ok(w3.__app.shadow().idx===1&&spoken.length===3,"shadow replay same sentence");
+ d3.getElementById("shadowStopBtn").click();await sleep(50);
+ ok(!w3.__app.shadow().active&&d3.getElementById("shadowStatus").textContent.includes("停止"),"shadow stop works");
+ // timed pause auto-advances after 3 seconds
+ pauseSel.value="3";pauseSel.dispatchEvent(new w3.Event("change"));await sleep(50);
+ d3.getElementById("shadowStartBtn").click();await sleep(80);
+ spoken[spoken.length-1].onend();await sleep(3400);
+ ok(w3.__app.shadow().idx===1,"shadow timed pause auto-advances");
+ d3.getElementById("shadowStopBtn").click();await sleep(50);
+ d3.getElementById("homeBtn").click();await sleep(80);
+ d3.getElementById("langYueBtn").click();await sleep(50);
+ // mock: custom excluded by default, opt-in replaces category slot (still 6)
+ const mockChk=d3.getElementById("mockCustomChk");
+ mockChk.checked=false;mockChk.dispatchEvent(new w3.Event("change"));
+ d3.getElementById("mockStartBtn").click();await sleep(150);
+ ok(w3.__app.queue().length===6&&!w3.__app.queue().some(q=>q.custom),"mock excludes custom by default");
+ d3.getElementById("homeBtn").click();await sleep(80);
+ mockChk.checked=true;mockChk.dispatchEvent(new w3.Event("change"));
+ d3.getElementById("mockStartBtn").click();await sleep(150);
+ ok(w3.__app.queue().length===6&&w3.__app.queue().some(q=>q.custom&&q.cat==="self"),"mock opt-in includes custom in self slot");
+ d3.getElementById("homeBtn").click();await sleep(80);
+ // import: good file, bad format, too many, markup invalid
+ async function importText(text,name){
+   const file=new w3.File([text],name,{type:"application/json"});
+   const dt=new w3.DataTransfer();dt.items.add(file);
+   const input=d3.getElementById("customImportInput");
+   input.files=dt.files;input.dispatchEvent(new w3.Event("change"));await sleep(250);
+ }
+ await importText(JSON.stringify({customPrompts:[{track:"s1",cat:"daily",
+   q:{"zh-Hant":"你放學後點安排時間？",en:"How do you arrange your time after school?"},
+   hint:{"zh-Hant":"講功課同休息。",en:"Talk about homework and rest."}}]}),"good.json");
+ ok(w3.__app.customPrompts().length===2&&d3.getElementById("customImportMsg").textContent.includes("匯入成功"),"import good file adds custom");
+ await importText("not json {{{","bad.json");
+ ok(w3.__app.customPrompts().length===2&&d3.getElementById("customImportMsg").textContent.includes("匯入失敗"),"import bad file rejected");
+ await importText(JSON.stringify({customPrompts:Array.from({length:101},()=>({track:"p1",cat:"self",q:{"zh-Hant":"題目"},hint:{"zh-Hant":"提示"}}))}),"many.json");
+ ok(w3.__app.customPrompts().length===2&&d3.getElementById("customImportMsg").textContent.includes("上限"),"import too many rejected");
+ await importText(JSON.stringify({customPrompts:[{track:"p1",cat:"self",q:{"zh-Hant":"<b>題目</b>"},hint:{"zh-Hant":"提示"}}]}),"markup.json");
+ ok(w3.__app.customPrompts().length===2&&d3.getElementById("customImportMsg").textContent.includes("唔合格式"),"import markup rejected not executed");
+ // print cards include custom with badge
+ w3.__printed=0;w3.print=()=>{w3.__printed++;};
+ d3.getElementById("printTrackSel").value="s1";
+ d3.getElementById("printCatSel").value="daily";
+ d3.getElementById("printLangSel").value="en";
+ d3.getElementById("printHintChk").checked=true;
+ d3.getElementById("printSetBtn").click();await sleep(100);
+ ok(d3.querySelectorAll("#printArea .print-card").length===4,"print set includes custom card (3+1)");
+ ok(d3.getElementById("printArea").textContent.includes("家長自訂題")||d3.getElementById("printArea").textContent.includes("Parent custom"),"print card custom badge");
+ w3.dispatchEvent(new w3.Event("afterprint"));await sleep(50);
+ // delete custom keeps old records
+ const recBefore=w3.__app.records().length;
+ w3.confirm=()=>true;
+ d3.querySelectorAll("#customList li")[0].querySelectorAll("button")[1].click();await sleep(100);
+ ok(w3.__app.customPrompts().length===1,"custom deleted");
+ ok(w3.__app.records().length===recBefore,"deleting custom keeps old records");
+ // overflow recheck with custom box present
+ for(const wd of widths){
+   frame.width=wd;await sleep(150);
+   ok(frame.contentDocument.documentElement.scrollWidth<=wd+1,"no h-overflow v1.3 @"+wd);
+ }
+ frame.width=390;await sleep(100);
  ok(errors.length===0,"no JS errors "+errors.join(";"));
  const passed=results.filter(r=>r.startsWith("PASS")).length;
  document.getElementById("out").textContent=results.join("\n")+"\nRESULT "+passed+"/"+results.length;
