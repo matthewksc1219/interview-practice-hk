@@ -119,6 +119,92 @@ async function run(){
  ok(w.__app.mock().active===false,"mock ended back home");
  d2.getElementById("clearBtn").click();await sleep(100);
  ok(w.__app.records().length===0,"records cleared after mock");
+
+ // ---- v1.2.0: suggestion (empty), profiles default ----
+ ok(d2.getElementById("suggestText").textContent.includes("自我介紹"),"suggestion start state: "+d2.getElementById("suggestText").textContent.slice(0,30));
+ ok(d2.querySelectorAll("#profileChips button").length===1,"one default profile chip");
+ ok(d2.getElementById("profileChips").textContent.includes("預設檔案"),"default profile label");
+ // seed OLD records without profileId -> migration to default, suggestion from weakest dim + least cat
+ const seed=[
+  {date:"2026-12-20",track:"p1",cat:"self",promptId:"p1-self-1",practiceLang:"yue",ratings:{polite:3,clarity:3,focus:3,expression:3,confidence:1},note:"old1"},
+  {date:"2026-12-20",track:"p1",cat:"self",promptId:"p1-self-2",practiceLang:"en",ratings:{polite:3,clarity:3,focus:3,expression:3,confidence:1},note:"old2"}];
+ w.localStorage.setItem("interviewPracticeHK.records.v1",JSON.stringify(seed));
+ w.location.reload();await sleep(700);
+ const d3=frame.contentDocument,w3=frame.contentWindow;
+ ok(w3.__app.records().length===2,"old records not lost after migration");
+ ok(w3.__app.records().every(r=>r.profileId==="default"),"old records migrated to default profile");
+ ok(d3.querySelectorAll("#historyList li").length===2,"history shows migrated records");
+ const sug=w3.__app.suggestion();
+ ok(sug.dim==="confidence"&&sug.cat==="picture","suggestion weakest=confidence least=picture ("+sug.dim+"/"+sug.cat+")");
+ ok(d3.getElementById("suggestText").textContent.includes("信心")&&d3.getElementById("suggestText").textContent.includes("睇圖講故事"),"suggestion text shown on home");
+ d3.getElementById("suggestGoBtn").click();await sleep(150);
+ ok(d3.getElementById("qCounter").textContent.includes("/ 4"),"suggestion go opens picture queue 4");
+ ok(d3.getElementById("qCat").textContent.includes("睇圖講故事"),"suggestion queue category picture");
+ d3.getElementById("homeBtn").click();await sleep(100);
+ // Putonghua practice: simplified + oral badge + zh-CN TTS
+ d3.getElementById("langPthBtn").click();await sleep(100);
+ ok(w3.__app.prefs().practiceLang==="pth","practiceLang pth");
+ ok(!d3.getElementById("pthNote").hidden,"pth note visible (simplified/oral honesty)");
+ d3.getElementById("startBtn").click();await sleep(150);
+ ok(d3.getElementById("qText").textContent.includes("介绍"),"pth question simplified/oral: "+d3.getElementById("qText").textContent.slice(0,30));
+ ok(!d3.getElementById("pthBadge").hidden&&d3.getElementById("pthBadge").textContent.includes("口語版"),"pth oral badge on p1-self-1");
+ w3.speechSynthesis.speak=u=>{w3.__spoken=u;};
+ w3.speechSynthesis.cancel=()=>{};
+ d3.getElementById("readBtn").click();await sleep(100);
+ ok(w3.__spoken&&w3.__spoken.lang==="zh-CN","pth TTS lang zh-CN ("+(w3.__spoken&&w3.__spoken.lang)+")");
+ for(let i=0;i<3;i++){d3.getElementById("nextBtn").click();await sleep(100);}
+ ok(d3.getElementById("pthBadge").textContent.includes("簡體顯示"),"pth non-oral badge simplified written");
+ const rb=d3.querySelectorAll(".rate-dim button");rb[2].click();rb[5].click();
+ d3.getElementById("saveBtn").click();await sleep(100);
+ const lastRec=w3.__app.records()[w3.__app.records().length-1];
+ ok(lastRec.practiceLang==="pth"&&lastRec.profileId==="default","pth record labelled pth+profile");
+ ok(d3.getElementById("historyList").textContent.includes("普通話"),"history shows putonghua label");
+ d3.getElementById("homeBtn").click();await sleep(100);
+ // mock flow in Putonghua
+ d3.getElementById("mockStartBtn").click();await sleep(150);
+ ok(w3.__app.mock().active&&!d3.getElementById("pthBadge").hidden,"mock supports putonghua badge");
+ d3.getElementById("homeBtn").click();await sleep(100);
+ // print cards
+ w3.__printed=0;w3.print=()=>{w3.__printed++;};
+ d3.getElementById("printTrackSel").value="p1";
+ d3.getElementById("printCatSel").value="self";
+ d3.getElementById("printLangSel").value="pth";
+ d3.getElementById("printHintChk").checked=true;
+ d3.getElementById("printSetBtn").click();await sleep(100);
+ ok(d3.querySelectorAll("#printArea .print-card").length===4,"print set 4 self cards");
+ ok(d3.querySelector("#printArea .print-card").textContent.includes("介绍"),"print card putonghua text");
+ ok(!!d3.querySelector("#printArea .pc-hint"),"print card includes hint when chosen");
+ ok(d3.querySelector("#printArea .print-card").textContent.includes("☐"),"print card rating blanks");
+ ok(d3.body.classList.contains("printing-cards")&&w3.__printed===1,"print invoked with cards class");
+ w3.dispatchEvent(new w3.Event("afterprint"));await sleep(50);
+ ok(!d3.body.classList.contains("printing-cards"),"afterprint clears cards class");
+ d3.getElementById("printHintChk").checked=false;
+ d3.getElementById("printCurrentBtn").click();await sleep(100);
+ ok(d3.querySelectorAll("#printArea .print-card").length===1,"print current 1 card");
+ ok(!d3.querySelector("#printArea .pc-hint"),"print current without hint when unchecked");
+ w3.dispatchEvent(new w3.Event("afterprint"));await sleep(50);
+ // profiles: add / rename / switch / delete / last-one guard
+ const prompts=["阿妹","阿妹改"];w3.prompt=()=>prompts.shift();
+ let confirmCount=0;w3.confirm=()=>{confirmCount++;return true;};
+ d3.getElementById("profileAddBtn").click();await sleep(100);
+ ok(w3.__app.profiles().length===2&&w3.__app.activeProfile().name==="阿妹","profile added and active");
+ ok(w3.__app.currentRecords().length===0,"new profile has separate empty records");
+ ok(!d3.getElementById("historyEmpty").hidden,"new profile history empty");
+ ok(d3.getElementById("suggestText").textContent.includes("自我介紹"),"new profile suggestion start state");
+ d3.getElementById("profileRenameBtn").click();await sleep(100);
+ ok(w3.__app.activeProfile().name==="阿妹改","profile renamed");
+ const chips2=d3.querySelectorAll("#profileChips button");
+ chips2[0].click();await sleep(100);
+ ok(w3.__app.currentRecords().length===3,"switch back to default records preserved");
+ d3.querySelectorAll("#profileChips button")[1].click();await sleep(100);
+ confirmCount=0;
+ d3.getElementById("profileDeleteBtn").click();await sleep(100);
+ ok(confirmCount===2,"profile delete double confirm");
+ ok(w3.__app.profiles().length===1&&w3.__app.currentRecords().length===3,"profile deleted, default records intact");
+ d3.getElementById("profileDeleteBtn").click();await sleep(100);
+ ok(w3.__app.profiles().length===1&&d3.getElementById("profileMsg").textContent.includes("最少"),"last profile cannot be deleted");
+ d3.getElementById("clearBtn").click();await sleep(100);
+ ok(w3.__app.records().length===0,"clear current profile records");
  ok(errors.length===0,"no JS errors "+errors.join(";"));
  const passed=results.filter(r=>r.startsWith("PASS")).length;
  document.getElementById("out").textContent=results.join("\n")+"\nRESULT "+passed+"/"+results.length;

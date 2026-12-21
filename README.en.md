@@ -1,7 +1,7 @@
 # Interview Practice Studio HK 升學面試練習室
 
 Interview scenario practice for Primary 1 (K3 → P1) and Secondary 1 (P6 → S1)
-admissions in Hong Kong, in Cantonese and English, practised together with parents.
+admissions in Hong Kong, in Cantonese, Putonghua and English, practised together with parents.
 Take it slowly — original prompts that help children speak with confidence.
 
 **Free, no ads, MIT open source — anyone may use it.** No account, no tracking,
@@ -17,7 +17,7 @@ no uploads; records and settings stay on your device.
   Practice is about helping children feel comfortable speaking.
 - No AI, no API key: children's privacy comes first, and on-device practice is enough.
 
-## Features (v1.1.0)
+## Features (v1.2.0)
 
 - **Two tracks**: 32 prompts each for P1 and S1, 64 original scenarios in total —
   self-introduction, picture storytelling, everyday questions, polite responses,
@@ -38,12 +38,33 @@ no uploads; records and settings stay on your device.
   street, classroom, birthday party, market and station platform — low-stimulation,
   distinguished by shape and label rather than colour alone, with trilingual
   accessibility labels and no external images.
-- **Cantonese / English practice** with instant switching; read-aloud uses the
-  device's built-in voice (Cantonese quality depends on device support).
+- **Cantonese / Putonghua / English practice** with instant switching; read-aloud
+  uses the device's built-in voice (quality in all three languages depends on
+  device support, labelled honestly). Putonghua prompts are shown in Simplified
+  Chinese; 16 prompts have a labelled spoken-Putonghua version and the rest use
+  the Simplified written version — we do not pretend all have a spoken version.
+  The mock flow supports Putonghua too, and records label the practice language.
+- **Gentle next-step suggestion**: based on the weakest average rating dimension
+  and the least-practised category, suggesting what to try next (visible on the
+  home screen in simple mode, one tap to practise it). Clearly a practice
+  suggestion, not an ability diagnosis; no ranking, no anxiety. A starter
+  suggestion is shown when there are no records yet.
+- **Large-print practice cards**: one large prompt per page, clear in black and
+  white for grandparents practising together; choose track/category/language to
+  print a set or the current prompt, hints optional, with the original-prompt
+  label and rating blanks. The existing rating-sheet print is kept.
+- **Multiple child profiles**: siblings keep separate records, ratings, progress
+  and suggestions, switched with large home-screen buttons; add/rename (please
+  use nicknames, not real names) and delete (records and recordings together,
+  double confirmation, at least one profile remains). Old records migrate to
+  the default profile without loss; export covers only the current child with
+  the nickname in the file name; clearing affects only the current child and
+  says so. The on-the-day checklist is shared by the family. Profiles stay
+  on-device only.
 - **Thinking hint cards**: direction, not model answers — no memorising.
 - **Parent rating sheet**: politeness, clarity, focus, expression, confidence on a
   gentle three-level scale. No ranking, no deductions. Records stay on-device;
-  export JSON, print, or clear any time.
+  export JSON (per profile), print, or clear (per profile) any time.
 - **Parent guide**: mindset, how to practise together, interview manners,
   SEN / shy-child support, and an on-the-day checklist.
 - **Simple / advanced modes**: large text and buttons with few steps, or category

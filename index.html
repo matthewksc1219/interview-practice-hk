@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>升學面試練習室 Interview Practice Studio HK</title>
-<meta name="description" content="升小升中面試原創情境練習：廣東話英文、家長評分表、唔販賣焦慮、唔保證取錄、唔用學校真題。免費冇廣告 MIT 開源，資料只存裝置。">
+<meta name="description" content="升小升中面試原創情境練習：廣東話、普通話、英文、家長評分表、多位小朋友檔案、大字列印練習卡、唔販賣焦慮、唔保證取錄、唔用學校真題。免費冇廣告 MIT 開源，資料只存裝置。">
 <meta name="theme-color" content="#0f766e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -51,6 +51,17 @@
 
   <!-- Home / setup -->
   <section id="viewHome" aria-labelledby="chooseTrackH">
+    <div class="profile-box">
+      <h2 data-i18n="profileTitle">邊位小朋友練？</h2>
+      <p class="note" data-i18n="profileSub"></p>
+      <div id="profileChips" class="chips profile-chips" role="group"></div>
+      <div class="row wrap">
+        <button id="profileAddBtn" type="button" data-i18n="profileAdd">＋ 新增檔案</button>
+        <button id="profileRenameBtn" type="button" data-i18n="profileRename">改暱稱</button>
+        <button id="profileDeleteBtn" type="button" class="danger" data-i18n="profileDelete">刪除檔案</button>
+      </div>
+      <p id="profileMsg" class="note" aria-live="polite"></p>
+    </div>
     <h2 id="chooseTrackH" data-i18n="chooseTrack">揀一條練習線</h2>
     <div class="track-grid">
       <button type="button" class="track-card" id="trackP1Btn" aria-pressed="true">
@@ -73,8 +84,10 @@
     <h3 data-i18n="practiceLang">練習語言</h3>
     <div class="seg big" role="group" aria-label="practice language">
       <button id="langYueBtn" type="button" data-i18n="langYue">廣東話</button>
+      <button id="langPthBtn" type="button" data-i18n="langPth">普通話</button>
       <button id="langEnBtn" type="button" data-i18n="langEn">英文 English</button>
     </div>
+    <p class="note" id="pthNote" data-i18n="pthNote" hidden></p>
 
     <button id="startBtn" type="button" class="primary big-btn" data-i18n="start">開始練習</button>
 
@@ -82,6 +95,13 @@
       <h3 data-i18n="mockTitle">模擬面試流程</h3>
       <p data-i18n="mockSub"></p>
       <button id="mockStartBtn" type="button" class="primary big-btn" data-i18n="mockStart">開始模擬面試（6 題）</button>
+    </div>
+
+    <div class="suggest-box">
+      <h3 data-i18n="suggestTitle">下一步小步建議</h3>
+      <p id="suggestText" aria-live="polite"></p>
+      <p class="note" data-i18n="suggestNote"></p>
+      <button id="suggestGoBtn" type="button" data-i18n="suggestGo">跟住建議練呢類</button>
     </div>
   </section>
 
@@ -97,6 +117,7 @@
     <p class="q-meta"><span id="qCounter"></span> · <span id="qCat"></span></p>
     <p class="badge" data-i18n="originalBadge">原創練習題・唔係學校真題</p>
     <p class="badge who-badge" id="whoBadge"></p>
+    <p class="badge pth-badge" id="pthBadge" hidden></p>
     <div id="sceneCard" class="scene-card" hidden>
       <div id="sceneSvg" class="scene-svg" role="img" aria-label=""></div>
       <span id="sceneLabel"></span>
@@ -177,6 +198,7 @@
   <!-- History + stats -->
   <section aria-labelledby="historyH">
     <h2 id="historyH" data-i18n="history">練習記錄</h2>
+    <p class="note" id="historyProfile"></p>
     <div id="statsBox" class="advanced-only"></div>
     <ul id="historyList" class="history-list"></ul>
     <p id="historyEmpty" data-i18n="historyEmpty"></p>
@@ -186,7 +208,38 @@
       <button id="clearBtn" type="button" class="danger" data-i18n="clearAll">清除全部記錄</button>
     </div>
     <p class="note" data-i18n="recExportNote"></p>
+    <p class="note" data-i18n="profileExportNote"></p>
   </section>
+
+  <!-- Print practice cards -->
+  <section aria-labelledby="printCardsH" class="print-controls">
+    <h2 id="printCardsH" data-i18n="printCardsTitle">列印練習卡（大字版）</h2>
+    <p data-i18n="printCardsSub"></p>
+    <div class="row wrap">
+      <label><span data-i18n="printTrack">練習線</span>
+        <select id="printTrackSel">
+          <option value="p1" data-i18n="trackP1">升小練習</option>
+          <option value="s1" data-i18n="trackS1">升中練習</option>
+        </select>
+      </label>
+      <label><span data-i18n="printCat">類別</span>
+        <select id="printCatSel"></select>
+      </label>
+      <label><span data-i18n="printLang">語言</span>
+        <select id="printLangSel">
+          <option value="yue" data-i18n="langYue">廣東話</option>
+          <option value="pth" data-i18n="langPth">普通話</option>
+          <option value="en" data-i18n="langEn">英文 English</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="printHintChk" checked> <span data-i18n="printIncludeHint">連思路提示一齊印</span></label>
+    </div>
+    <div class="row wrap">
+      <button id="printSetBtn" type="button" class="primary" data-i18n="printSet">列印呢套練習卡</button>
+      <button id="printCurrentBtn" type="button" data-i18n="printCurrent">列印當前題</button>
+    </div>
+  </section>
+  <div id="printArea" aria-hidden="true"></div>
 
   <!-- Parent guide -->
   <section aria-labelledby="guideH">
@@ -197,6 +250,7 @@
     <article><h3 data-i18n="guide4T"></h3><p data-i18n="guide4"></p></article>
     <article>
       <h3 data-i18n="guide5T"></h3>
+      <p class="note" data-i18n="checklistSharedNote"></p>
       <ul id="checklist" class="checklist"></ul>
     </article>
   </section>
@@ -217,7 +271,7 @@
     <h3 data-i18n="privacyTitle">私隱同界線</h3>
     <p data-i18n="privacy"></p>
     <p data-i18n="offlineNote"></p>
-    <p><span data-i18n="versionLabel">版本</span> v<span id="versionText">1.1.0</span></p>
+    <p><span data-i18n="versionLabel">版本</span> v<span id="versionText">1.2.0</span></p>
   </section>
 </main>
 <footer><p data-i18n="footer"></p></footer>
