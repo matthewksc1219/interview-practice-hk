@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>升學面試練習室 Interview Practice Studio HK</title>
+<meta name="description" content="升小升中面試原創情境練習：廣東話英文、家長評分表、唔販賣焦慮、唔保證取錄、唔用學校真題。免費冇廣告 MIT 開源，資料只存裝置。">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skipToMain">跳去主要內容</a>
+<header class="topbar">
+  <div class="brand">
+    <img src="icon.svg" alt="" width="44" height="44">
+    <div>
+      <h1 data-i18n="appName">升學面試練習室</h1>
+      <p class="sub" data-i18n="appSub">Interview Practice Studio HK</p>
+    </div>
+  </div>
+  <div class="top-controls">
+    <div class="seg" role="group" aria-label="mode">
+      <button id="modeSimple" type="button" data-i18n="modeSimple">一般模式</button>
+      <button id="modeAdvanced" type="button" data-i18n="modeAdvanced">進階模式</button>
+    </div>
+    <label class="lang-wrap"><span class="sr" data-i18n="langLabel">介面語言</span>
+      <select id="langSel" aria-label="language">
+        <option value="zh-Hant">繁體中文</option>
+        <option value="zh-Hans">简体中文</option>
+        <option value="en">English</option>
+      </select>
+    </label>
+  </div>
+</header>
+
+<div id="updateBar" class="update-bar" hidden role="status">
+  <strong data-i18n="updateTitle">有新版本</strong>
+  <span id="updateBody"></span>
+  <button id="updateNow" type="button" data-i18n="updateNow">而家更新</button>
+  <button id="updateLater" type="button" data-i18n="updateLater">稍後 7 日</button>
+  <button id="updateSkip" type="button" data-i18n="updateSkip">跳過呢個版本</button>
+</div>
+
+<main id="main">
+  <p class="tagline" data-i18n="tagline">慢慢練，唔使驚。原創練習題，陪小朋友自信開口。</p>
+  <p class="disclaimer" data-i18n="disclaimer"></p>
+  <p class="progress-line"><span data-i18n="progress">進度</span>：<span id="doneCount"></span> · <span data-i18n="restNote"></span></p>
+
+  <!-- Home / setup -->
+  <section id="viewHome" aria-labelledby="chooseTrackH">
+    <h2 id="chooseTrackH" data-i18n="chooseTrack">揀一條練習線</h2>
+    <div class="track-grid">
+      <button type="button" class="track-card" id="trackP1Btn" aria-pressed="true">
+        <span class="track-emoji" aria-hidden="true">🎒</span>
+        <strong data-i18n="trackP1">升小練習</strong>
+        <span data-i18n="trackP1Sub">幼稚園升小一（K3 → P1）</span>
+      </button>
+      <button type="button" class="track-card" id="trackS1Btn" aria-pressed="false">
+        <span class="track-emoji" aria-hidden="true">📚</span>
+        <strong data-i18n="trackS1">升中練習</strong>
+        <span data-i18n="trackS1Sub">小六升中一（P6 → S1）</span>
+      </button>
+    </div>
+
+    <div class="advanced-only">
+      <h3 data-i18n="chooseCat">揀情境類別（可揀全部）</h3>
+      <div id="catChips" class="chips" role="group"></div>
+    </div>
+
+    <h3 data-i18n="practiceLang">練習語言</h3>
+    <div class="seg big" role="group" aria-label="practice language">
+      <button id="langYueBtn" type="button" data-i18n="langYue">廣東話</button>
+      <button id="langEnBtn" type="button" data-i18n="langEn">英文 English</button>
+    </div>
+
+    <button id="startBtn" type="button" class="primary big-btn" data-i18n="start">開始練習</button>
+  </section>
+
+  <!-- Practice -->
+  <section id="viewPractice" hidden aria-labelledby="qText">
+    <p class="q-meta"><span id="qCounter"></span> · <span id="qCat"></span></p>
+    <p class="badge" data-i18n="originalBadge">原創練習題・唔係學校真題</p>
+    <div id="sceneCard" class="scene-card" hidden>
+      <span id="sceneEmoji" aria-hidden="true"></span>
+      <span id="sceneLabel"></span>
+    </div>
+    <h2 id="qText" class="q-text" tabindex="-1"></h2>
+    <div class="row wrap">
+      <button id="readBtn" type="button" data-i18n="readAloud">朗讀題目</button>
+      <button id="hintBtn" type="button" aria-expanded="false" data-i18n="showHint">睇思路提示</button>
+    </div>
+    <p class="note" data-i18n="readNote"></p>
+    <div id="hintCard" class="hint-card" hidden>
+      <strong data-i18n="hintTitle"></strong>
+      <p id="hintText"></p>
+    </div>
+
+    <div class="timer-box advanced-only">
+      <label><span data-i18n="timerLabel">計時（可選，唔施壓）</span>
+        <select id="timerSel">
+          <option value="0" data-i18n="timerOff">唔計時</option>
+          <option value="60">60s</option>
+          <option value="90">90s</option>
+          <option value="120">120s</option>
+        </select>
+      </label>
+      <button id="timerBtn" type="button" data-i18n="timerStart">開始計時</button>
+      <span id="timerDisplay" aria-live="polite"></span>
+    </div>
+
+    <form id="rateForm" class="rate-box">
+      <h3 data-i18n="rateTitle">家長評分表</h3>
+      <p data-i18n="rateSub"></p>
+      <div id="rateDims"></div>
+      <p id="encourage" class="encourage" aria-live="polite"></p>
+      <label class="note-label"><span data-i18n="noteLabel"></span>
+        <textarea id="noteInput" rows="2" maxlength="300"></textarea>
+      </label>
+      <button id="saveBtn" type="submit" class="primary" data-i18n="saveRecord">儲存今次記錄</button>
+      <span id="savedMsg" aria-live="polite"></span>
+    </form>
+
+    <div class="row wrap nav-row">
+      <button id="prevBtn" type="button" data-i18n="prevQ">上一題</button>
+      <button id="homeBtn" type="button" data-i18n="backHome">返主頁</button>
+      <button id="nextBtn" type="button" class="primary" data-i18n="nextQ">下一題</button>
+    </div>
+  </section>
+
+  <!-- History + stats -->
+  <section aria-labelledby="historyH">
+    <h2 id="historyH" data-i18n="history">練習記錄</h2>
+    <div id="statsBox" class="advanced-only"></div>
+    <ul id="historyList" class="history-list"></ul>
+    <p id="historyEmpty" data-i18n="historyEmpty"></p>
+    <div class="row wrap">
+      <button id="exportBtn" type="button" data-i18n="exportData">匯出記錄（JSON）</button>
+      <button id="printBtn" type="button" data-i18n="printSheet">列印評分表</button>
+      <button id="clearBtn" type="button" class="danger" data-i18n="clearAll">清除全部記錄</button>
+    </div>
+  </section>
+
+  <!-- Parent guide -->
+  <section aria-labelledby="guideH">
+    <h2 id="guideH" data-i18n="guideTitle">家長指南</h2>
+    <article><h3 data-i18n="guide1T"></h3><p data-i18n="guide1"></p></article>
+    <article><h3 data-i18n="guide2T"></h3><p data-i18n="guide2"></p></article>
+    <article><h3 data-i18n="guide3T"></h3><p data-i18n="guide3"></p></article>
+    <article><h3 data-i18n="guide4T"></h3><p data-i18n="guide4"></p></article>
+    <article>
+      <h3 data-i18n="guide5T"></h3>
+      <ul id="checklist" class="checklist"></ul>
+    </article>
+  </section>
+
+  <!-- Settings -->
+  <section aria-labelledby="settingsH">
+    <h2 id="settingsH" data-i18n="settings">設定</h2>
+    <div class="row wrap">
+      <span data-i18n="fontLabel">字體</span>
+      <div class="seg" role="group" aria-label="font size">
+        <button type="button" data-font="normal" data-i18n="fontNormal">標準</button>
+        <button type="button" data-font="large" data-i18n="fontLarge">大</button>
+        <button type="button" data-font="xlarge" data-i18n="fontXLarge">特大</button>
+      </div>
+      <label><input type="checkbox" id="contrastChk"> <span data-i18n="contrast">高對比</span></label>
+      <label><input type="checkbox" id="motionChk"> <span data-i18n="reduceMotion">減少動畫</span></label>
+    </div>
+    <h3 data-i18n="privacyTitle">私隱同界線</h3>
+    <p data-i18n="privacy"></p>
+    <p data-i18n="offlineNote"></p>
+    <p><span data-i18n="versionLabel">版本</span> v<span id="versionText">1.0.0</span></p>
+  </section>
+</main>
+<footer><p data-i18n="footer"></p></footer>
+<script src="assets/i18n.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
