@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>selftest</title></head>
+<body>
+<h1>Interview Practice Studio HK selftest</h1>
+<pre id="out">RUNNING</pre>
+<iframe id="app" src="../index.html" width="390" height="800"></iframe>
+<script>
+const results=[];let errors=[];
+window.addEventListener("error",e=>errors.push(String(e.message)));
+function ok(c,n){results.push((c?"PASS ":"FAIL ")+n);}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+async function run(){
+ const frame=document.getElementById("app");
+ await new Promise(r=>{if(frame.contentDocument&&frame.contentDocument.readyState==="complete")r();else frame.onload=r;});
+ await sleep(300);
+ const widths=[360,390,820,1024,1180,1440];
+ for(const w of widths){
+   frame.width=w;await sleep(150);
+   const d=frame.contentDocument;
+   ok(d.documentElement.scrollWidth<=w+1,"no h-overflow @"+w+" ("+d.documentElement.scrollWidth+")");
+ }
+ frame.width=390;await sleep(150);
+ const d=frame.contentDocument,w=frame.contentWindow;
+ w.localStorage.clear();w.location.reload();await sleep(600);
+ const d2=frame.contentDocument;
+ ok(d2.querySelector("h1").textContent.includes("升學面試"),"title zh-Hant default");
+ ok(d2.body.className.includes("mode-simple"),"simple mode default");
+ ok(d2.querySelector(".disclaimer").textContent.includes("唔保證取錄"),"disclaimer visible");
+ // start practice
+ d2.getElementById("startBtn").click();await sleep(200);
+ ok(!d2.getElementById("viewPractice").hidden,"practice view opens");
+ ok(d2.getElementById("qText").textContent.length>5,"question shown: "+d2.getElementById("qText").textContent.slice(0,30));
+ ok(d2.getElementById("qCounter").textContent.includes("1 / 12"),"counter 1/12 p1");
+ // hint
+ d2.getElementById("hintBtn").click();
+ ok(!d2.getElementById("hintCard").hidden,"hint opens");
+ // rating + save
+ const dimBtns=d2.querySelectorAll(".rate-dim button");
+ ok(dimBtns.length===15,"15 rating buttons (5 dims x 3)");
+ dimBtns[2].click();dimBtns[4].click();dimBtns[8].click();dimBtns[10].click();dimBtns[14].click();
+ ok(d2.getElementById("encourage").textContent.length>0,"encouragement shown");
+ d2.getElementById("noteInput").value="selftest note";
+ d2.getElementById("saveBtn").click();await sleep(100);
+ ok(d2.getElementById("savedMsg").textContent.includes("✓"),"saved msg");
+ ok(w.__app.records().length===1,"1 record stored");
+ ok(d2.querySelectorAll("#historyList li").length===1,"history shows record");
+ // next question + english practice
+ d2.getElementById("nextBtn").click();await sleep(100);
+ ok(d2.getElementById("qCounter").textContent.includes("2 / 12"),"next question");
+ d2.getElementById("langEnBtn").click();await sleep(100);
+ ok(/[A-Za-z]{4}/.test(d2.getElementById("qText").textContent),"english question");
+ // back home, switch track s1, advanced mode
+ d2.getElementById("homeBtn").click();
+ d2.getElementById("trackS1Btn").click();
+ d2.getElementById("modeAdvanced").click();await sleep(100);
+ ok(d2.body.className.includes("mode-advanced"),"advanced mode");
+ ok(d2.querySelectorAll("#catChips button").length===7,"7 category chips");
+ ok(d2.getElementById("statsBox").textContent.length>0,"stats shown in advanced");
+ d2.getElementById("startBtn").click();await sleep(150);
+ ok(d2.getElementById("qCounter").textContent.includes("/ 12"),"s1 queue 12");
+ // language switch to en UI
+ const sel=d2.getElementById("langSel");sel.value="en";sel.dispatchEvent(new w.Event("change"));await sleep(100);
+ ok(d2.querySelector("h1").textContent.includes("Interview"),"UI english");
+ sel.value="zh-Hans";sel.dispatchEvent(new w.Event("change"));await sleep(100);
+ ok(d2.querySelector("h1").textContent.includes("升学面试"),"UI simplified");
+ // checklist
+ ok(d2.querySelectorAll("#checklist li").length===6,"checklist 6");
+ // clear records
+ w.confirm=()=>true;
+ d2.getElementById("clearBtn").click();await sleep(100);
+ ok(w.__app.records().length===0,"records cleared");
+ ok(errors.length===0,"no JS errors "+errors.join(";"));
+ const passed=results.filter(r=>r.startsWith("PASS")).length;
+ document.getElementById("out").textContent=results.join("\n")+"\nRESULT "+passed+"/"+results.length;
+ document.title="SELFTEST "+passed+"/"+results.length;
+}
+run().catch(e=>{document.getElementById("out").textContent="ERROR "+e.message+"\n"+results.join("\n");});
+</script>
+</body></html>
