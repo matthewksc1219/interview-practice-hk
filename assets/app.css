@@ -124,6 +124,7 @@ body.mode-simple .profile-chips button{min-height:56px}
 .suggest-box{margin-top:1.4rem;border:1px solid var(--border);background:var(--soft);border-radius:var(--radius);padding:.9rem 1.1rem}
 body.contrast .suggest-box{background:#fff}
 .suggest-box h3{margin-top:.2rem}
+.daily-q{font-size:1.15em;font-weight:700;line-height:1.6;margin:.4rem 0 .8rem}
 .pth-badge{margin-left:.4rem;background:var(--warn);border-color:var(--accent2);color:var(--text)}
 #printArea{display:none}
 .print-controls select{min-width:8em}
@@ -171,5 +172,5 @@ body.mode-simple #shadowStartBtn,body.mode-simple #customSaveBtn{min-height:56px
  .shadow-sentence{font-size:1.15rem}
 }
 @media print{
- .custom-box,.shadow-box{display:none!important}
+ .custom-box,.shadow-box,#dailyBox,#weeklyBox{display:none!important}
 }

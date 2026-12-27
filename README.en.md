@@ -17,8 +17,16 @@ no uploads; records and settings stay on your device.
   Practice is about helping children feel comfortable speaking.
 - No AI, no API key: children's privacy comes first, and on-device practice is enough.
 
-## Features (v1.3.0)
+## Features (v1.4.0)
 
+- **One prompt for today (gently)**: a stable pick by date and track as a
+  relaxed starting point; swap it if it does not suit. No streak counting,
+  no reminders, nothing to catch up — no pressure.
+- **Parent one-minute weekly summary**: generated on-device from the last
+  7 days (days practised, sessions, mock interviews, most-practised category,
+  one gentle next step), with a kind empty-week message. Copy it for family
+  with one tap — copy only, never sent automatically; nothing uploaded,
+  no ranking, not an ability diagnosis.
 - **Two tracks**: 32 prompts each for P1 and S1, 64 original scenarios in total —
   self-introduction, picture storytelling, everyday questions, polite responses,
   sharing interests, situational judgement, group cooperation, listen-and-follow,

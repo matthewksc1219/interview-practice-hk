@@ -78,13 +78,54 @@ function splitSentences(text) {
     .filter(function (p) { return /[A-Za-z0-9]/.test(p); });
 }
 
+// Gentle daily prompt: stable for a given date + track, offset lets parents swap.
+// Deliberately no streak / missed-day tracking anywhere.
+function dailyIndex(dateStr, track, count, offset) {
+  if (!count || count < 1) return -1;
+  var s = String(dateStr || "") + "|" + String(track || "");
+  var h = 0;
+  for (var i = 0; i < s.length; i++) h = ((h * 31) + s.charCodeAt(i)) >>> 0;
+  var off = Math.abs(parseInt(offset, 10) || 0);
+  return (h + off) % count;
+}
+
+// Parent one-minute weekly summary from local records (last 7 days incl. today).
+// Future / invalid dates are ignored. No ranking, no comparison, no diagnosis.
+function weeklySummary(records, today) {
+  var out = { days: 0, sessions: 0, mocks: 0, topCat: null, topCount: 0, langs: {} };
+  if (!Array.isArray(records)) return out;
+  var t = Date.parse(String(today || "") + "T00:00:00Z");
+  if (isNaN(t)) return out;
+  var seenDays = {}, byCat = {};
+  records.forEach(function (r) {
+    if (!r || typeof r.date !== "string") return;
+    var d = Date.parse(r.date + "T00:00:00Z");
+    if (isNaN(d)) return;
+    var age = Math.round((t - d) / 86400000);
+    if (age < 0 || age > 6) return;
+    out.sessions++;
+    if (!seenDays[r.date]) { seenDays[r.date] = true; out.days++; }
+    if (r.cat === "mock" || r.mock) out.mocks++;
+    else if (typeof r.cat === "string" && r.cat) byCat[r.cat] = (byCat[r.cat] || 0) + 1;
+    if (typeof r.practiceLang === "string" && r.practiceLang) {
+      out.langs[r.practiceLang] = (out.langs[r.practiceLang] || 0) + 1;
+    }
+  });
+  Object.keys(byCat).forEach(function (c) {
+    if (byCat[c] > out.topCount) { out.topCount = byCat[c]; out.topCat = c; }
+  });
+  return out;
+}
+
 var api = {
   CUSTOM_MAX: CUSTOM_MAX,
   CUSTOM_TEXT_MAX: CUSTOM_TEXT_MAX,
   CUSTOM_IMPORT_MAX_BYTES: CUSTOM_IMPORT_MAX_BYTES,
   validateCustomPrompt: validateCustomPrompt,
   parseCustomImport: parseCustomImport,
-  splitSentences: splitSentences
+  splitSentences: splitSentences,
+  dailyIndex: dailyIndex,
+  weeklySummary: weeklySummary
 };
 if (typeof module !== "undefined" && module.exports) module.exports = api;
 root.PracticeLogic = api;

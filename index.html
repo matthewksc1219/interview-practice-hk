@@ -91,6 +91,17 @@
 
     <button id="startBtn" type="button" class="primary big-btn" data-i18n="start">開始練習</button>
 
+    <div class="suggest-box" id="dailyBox">
+      <h3 data-i18n="dailyTitle">今日一題（慢慢嚟）</h3>
+      <p class="note" data-i18n="dailyNote"></p>
+      <p class="q-meta" id="dailyMeta"></p>
+      <p class="daily-q" id="dailyQ"></p>
+      <div class="row wrap">
+        <button id="dailyGoBtn" type="button" class="primary" data-i18n="dailyGo">練呢一題</button>
+        <button id="dailySwapBtn" type="button" data-i18n="dailySwap">換一題</button>
+      </div>
+    </div>
+
     <div class="mock-box">
       <h3 data-i18n="mockTitle">模擬面試流程</h3>
       <p data-i18n="mockSub"></p>
@@ -104,6 +115,16 @@
       <p id="suggestText" aria-live="polite"></p>
       <p class="note" data-i18n="suggestNote"></p>
       <button id="suggestGoBtn" type="button" data-i18n="suggestGo">跟住建議練呢類</button>
+    </div>
+
+    <div class="suggest-box" id="weeklyBox">
+      <h3 data-i18n="weeklyTitle">家長一分鐘週報</h3>
+      <p id="weeklyText" aria-live="polite"></p>
+      <p class="note" data-i18n="weeklyNote"></p>
+      <div class="row wrap">
+        <button id="weeklyCopyBtn" type="button" data-i18n="weeklyCopy">複製週報（只複製，唔自動傳送）</button>
+        <span class="note" id="weeklyMsg" aria-live="polite"></span>
+      </div>
     </div>
 
     <div class="custom-box">
@@ -360,7 +381,7 @@
     <h3 data-i18n="privacyTitle">私隱同界線</h3>
     <p data-i18n="privacy"></p>
     <p data-i18n="offlineNote"></p>
-    <p><span data-i18n="versionLabel">版本</span> v<span id="versionText">1.3.0</span></p>
+    <p><span data-i18n="versionLabel">版本</span> v<span id="versionText">1.4.0</span></p>
   </section>
 </main>
 <footer><p data-i18n="footer"></p></footer>

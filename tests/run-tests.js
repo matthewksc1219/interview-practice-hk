@@ -57,16 +57,16 @@ ok(app.includes("86400000"),"daily version check");
 ok(app.includes("speechSynthesis"),"read aloud");
 ok(app.includes("zh-HK"),"Cantonese TTS lang");
 const version=JSON.parse(read("version.json"));
-ok(version.version==="1.3.0","version.json 1.3.0");
-ok(app.includes('"1.3.0"'),"app version matches");
-ok(html.includes("1.3.0"),"index version text 1.3.0");
+ok(version.version==="1.4.0","version.json 1.4.0");
+ok(app.includes('"1.4.0"'),"app version matches");
+ok(html.includes("1.4.0"),"index version text 1.4.0");
 langs.forEach(l=>ok(version.notes[l]&&version.notes[l].includes("64"),"version notes 64 "+l));
 const manifest=JSON.parse(read("manifest.webmanifest"));
 ok(manifest.icons.length>=3,"manifest icons");
 ["icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","icons/icon-180.png","icon.svg","LICENSE","README.md","README.zh-CN.md","README.en.md","docs/產品比較.md","sw.js"].forEach(f=>ok(fs.existsSync(path.join(root,f)),"exists "+f));
 ok(read("LICENSE").includes("MIT License"),"MIT license");
 ok(read("README.md").includes("冇廣告"),"README no ads");
-ok(read("sw.js").includes("interview-practice-hk-v1.3.0"),"sw cache version");
+ok(read("sw.js").includes("interview-practice-hk-v1.4.0"),"sw cache version");
 ok(read("sw.js").includes("assets/logic.js"),"sw caches logic.js");
 ok(read("sw.js").includes("assets/scenes.js"),"sw caches scenes.js");
 // data-i18n keys all exist
@@ -241,8 +241,32 @@ ok(nameDoc.includes("2026-12-21")&&nameDoc.includes("唔係法律")&&nameDoc.inc
 ok(nameDoc.includes("正式推廣前")||nameDoc.includes("正式查冊"),"name doc formal search before promotion");
 ok(!/已完成清權|商標已註冊|域名已註冊/.test(nameDoc),"name doc does not claim clearance");
 ok(deviceDoc.includes("未驗")&&deviceDoc.includes("VoiceOver")&&deviceDoc.includes("PWA"),"device checklist unverified items");
-ok(read("README.md").includes("名稱查核")&&read("README.md").includes("v1.3.0"),"README name check + v1.3.0");
-langs.forEach(l=>ok(version.notes[l].includes("1.3.0"),"version notes 1.3.0 "+l));
+ok(read("README.md").includes("名稱查核")&&read("README.md").includes("v1.4.0"),"README name check + v1.4.0");
+langs.forEach(l=>ok(version.notes[l].includes("1.4.0"),"version notes 1.4.0 "+l));
+
+// ---- v1.4.0: gentle daily prompt + parent weekly summary ----
+ok(LOGIC.dailyIndex("2026-12-27","p1",32,0)===LOGIC.dailyIndex("2026-12-27","p1",32,0),"daily index stable same day/track");
+ok(LOGIC.dailyIndex("2026-12-27","p1",32,1)===(LOGIC.dailyIndex("2026-12-27","p1",32,0)+1)%32,"daily swap offset +1");
+ok(LOGIC.dailyIndex("2026-12-27","p1",0,0)===-1,"daily index empty list");
+const wk=LOGIC.weeklySummary([
+ {date:"2026-12-27",cat:"self",practiceLang:"yue"},
+ {date:"2026-12-27",cat:"self",practiceLang:"en"},
+ {date:"2026-12-25",cat:"mock",mock:true,practiceLang:"yue"},
+ {date:"2026-12-21",cat:"daily",practiceLang:"pth"},
+ {date:"2026-12-20",cat:"picture",practiceLang:"yue"},
+ {date:"2026-12-28",cat:"picture",practiceLang:"yue"},
+ {date:"bad",cat:"picture"},null,{}],"2026-12-27");
+ok(wk.days===3&&wk.sessions===4&&wk.mocks===1,"weekly 7-day window days/sessions/mocks");
+ok(wk.topCat==="self"&&wk.topCount===2,"weekly top category excludes mock");
+ok(wk.langs.yue===2&&wk.langs.en===1&&wk.langs.pth===1,"weekly practice langs");
+const wk0=LOGIC.weeklySummary([],"2026-12-27");
+ok(wk0.sessions===0&&wk0.topCat===null,"weekly empty");
+ok(html.includes('id="dailyBox"')&&html.includes('id="weeklyBox"'),"daily+weekly boxes in html");
+ok(app.includes("dailyPrompt")&&app.includes("weeklyText")&&app.includes("weeklyCopyBtn"),"daily+weekly app wiring");
+ok(I18N["zh-Hant"].dailyNote.includes("唔計連續日數"),"daily no-streak wording zh");
+ok(I18N.en.dailyNote.includes("No streak"),"daily no-streak wording en");
+ok(I18N["zh-Hant"].weeklyNote.includes("唔排名")&&I18N.en.weeklyNote.includes("no ranking"),"weekly no-ranking wording");
+ok(!/streakCount|currentStreak|連續日數獎勵/.test(app),"no streak mechanic in app");
 
 console.log(`\n${pass}/${pass+fail} tests passed`);
 process.exit(fail?1:0);
